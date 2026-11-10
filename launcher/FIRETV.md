@@ -28,3 +28,18 @@ GhostLock est en mémoire : au cold boot, `su` disparaît jusqu’à relance de 
 | Non | Réseau, Ma Fire TV, applis | Non (message dans le menu) |
 
 Themes/add-ons: use cleanyourtv `tools/theme.sh` and `addons/` like on Google TV.
+
+## Touches App+ et Amazon Music
+
+`app_keys` et `InputKeyService` ne reçoivent pas ces touches. Fire OS les lance dans `GenericAppAdapterManager` avant le filtre d'accessibilité : le journal dit `not in filter key list`, puis ouvre l'appli depuis uid 1000. Laisser le service actif ne change pas ces boutons et peut bloquer la répétition du volume.
+
+Télécommande Kumquat (`0171:0427`), layout `Vendor_0171_Product_0427.kl` :
+
+| Touche | Code | Tag | Cible |
+|---|---|---|---|
+| App+ | `KEYCODE_APP_3` (295), scan 746 | `apps` | `org.jellyfin.androidtv` / `.ui.startup.StartupActivity` |
+| Amazon Music | `KEYCODE_APP_4` (299), scan 747 | `amazonmusic` | `com.spotify.tv.android` / `.SpotifyTVActivity` |
+
+Le mapping est `/data/system/GenericAppAdapterPartnerAppConfigSharedPrefs`, pas le lanceur. Seules les entrées `apps` et `amazonmusic` changent : `package` plus un `intent_uri` `amzns://apps/android?p=<package>#Intent;S.intentToFwd=...component=...;end`, comme la touche YouTube. Netflix (`APP_1`) et Prime Video (`APP_2`) restent tels quels.
+
+L'écriture demande root une fois. Le fichier reste après reboot. Ne pas laisser de copie `.bak` à côté : un `system_server` tué restaure ce voisin et annule le changement. Relancer `system_server` pour qu'il relise le fichier. Une synchro Amazon du pref peut remettre les anciennes cibles.
