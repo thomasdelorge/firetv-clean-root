@@ -18,6 +18,11 @@
     <string name="ethernet">Ethernet</string>
     <string name="offline">Hors ligne</string>
     <string name="not_available">Indisponible sur cette TV</string>
+    <string name="fire_my_fire_tv">Ma Fire TV</string>
+    <string name="fire_bluetooth">Bluetooth</string>
+    <string name="fire_mirroring">Partage d\'écran</string>
+    <string name="fire_display_sound">Image, son et partage</string>
+    <string name="fire_full_settings">Tous les paramètres Amazon (root)</string>
     <string name="cant_open">Impossible d\'ouvrir %1$s</string>
     <string name="date_format">EEEE d MMMM</string>
     <string name="stats_cpu">CPU %1$d%%</string>

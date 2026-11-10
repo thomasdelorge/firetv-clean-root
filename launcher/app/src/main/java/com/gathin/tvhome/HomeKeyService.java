@@ -287,9 +287,7 @@ public class HomeKeyService extends AccessibilityService {
                 // settings_key_clear_task: on MediaTek boards KEYCODE_SETTINGS is also a global key that opens Display &
                 // Sound in the Settings task before this helper sees it; cleared, Back from Settings goes Home, not there.
                 if (settingsClearTask && !settingsPanel) open.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                try {
-                    startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                } catch (ActivityNotFoundException | SecurityException unavailable) {
+                if (!PrivilegedStart.open(this, open)) {
                     Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
                 }
             }
