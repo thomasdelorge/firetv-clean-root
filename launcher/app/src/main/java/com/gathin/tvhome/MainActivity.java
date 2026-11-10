@@ -186,6 +186,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private View btnInputs;
     /** config show_inputs_pill: false keeps the Inputs pill hidden even when the TV has inputs. */
     private boolean showInputsPill = true;
+    private TextView btnMirroring;
+    private boolean showMirroringPill;
     private TextView btnWifi;
     /** The network pill's icon as last set, so a refresh that changes nothing does not lay the top bar out again. */
     private int wifiIcon;
@@ -574,6 +576,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             clock.addOnLayoutChangeListener(centerGreeting);
             clockRow.addOnLayoutChangeListener(centerGreeting);
         }
+        btnMirroring = findViewById(R.id.btnMirroring);
         btnWifi = findViewById(R.id.btnWifi);
         shamsiDate = findViewById(R.id.shamsiDate);
         stats = findViewById(R.id.stats);
@@ -823,6 +826,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         View btnSettings = findViewById(R.id.btnSettings);
         btnInputs.setOnClickListener(v -> showInputs());
         btnWifi.setOnClickListener(v -> openNetworkPill());
+        showMirroringPill = cfg.showMirroringPill && !cfg.topMenu && SystemSettings.isFireTv(this);
+        if (showMirroringPill) {
+            btnMirroring.setVisibility(View.VISIBLE);
+            btnMirroring.setOnClickListener(v -> openMirroringPill());
+            btnMirroring.setCompoundDrawableTintList(null);
+        } else {
+            btnMirroring.setVisibility(View.GONE);
+        }
         btnVpn.setOnClickListener(v -> openVpnPill());
         btnWifi.setOnLongClickListener(v -> {
             open(systemIntent(Settings.ACTION_WIFI_SETTINGS));
@@ -881,6 +892,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             topButtons.setGravity(Gravity.CENTER_VERTICAL);
         }
         if (iconOnlyButtons) {
+            if (showMirroringPill) makeIconOnly(btnMirroring);
             if (cfg.wifiLabelWidth > 0) btnWifi.setMaxWidth(Math.round(cfg.wifiLabelWidth * density));
             else makeIconOnly(btnWifi);
             makeIconOnly((TextView) btnSettings);
@@ -914,6 +926,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return v.getId() == leftButton;
             return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == rightButton;
         };
+        if (showMirroringPill) btnMirroring.setOnKeyListener(pillKeys);
         btnInputs.setOnKeyListener(pillKeys);
         btnWifi.setOnKeyListener(pillKeys);
         btnVpn.setOnKeyListener(pillKeys);
@@ -922,7 +935,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnLibraryTop.setOnKeyListener(pillKeys);
         for (View button : topAppButtons) button.setOnKeyListener(pillKeys);
         if (advancedEffects) {
-            List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings));
+            List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnMirroring, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings));
             pills.addAll(topAppButtons);
             for (View button : pills) {
                 button.setOnFocusChangeListener((view, focused) -> view.animate()
@@ -2611,7 +2624,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             Intent target = launch;
             button.setOnClickListener(v -> open(new Intent(target)));
             // After the network pill and the VPN pill; the Hebrew bar runs the other way, so before both there.
-            bar.addView(button, bar.indexOfChild(getResources().getBoolean(R.bool.rtl_menu_bar) ? btnVpn : btnWifi));
+            View beforeNetwork = showMirroringPill ? btnMirroring : btnWifi;
+            bar.addView(button, bar.indexOfChild(getResources().getBoolean(R.bool.rtl_menu_bar) ? btnVpn : beforeNetwork));
             topAppButtons.add(button);
         }
     }
@@ -3133,6 +3147,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         g += (int) ((255 - g) * amount);
         b += (int) ((255 - b) * amount);
         return 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
+
+    private void openMirroringPill() {
+        if (!showMirroringPill) return;
+        open(SystemSettings.fireMirroringIntent(this));
     }
 
     /**
