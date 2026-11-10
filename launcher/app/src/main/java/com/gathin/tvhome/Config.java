@@ -49,10 +49,41 @@ final class Config {
      * resume when it differs, however the settings were left (see MainActivity#onResume).
      */
     static final String SETTINGS_REVISION_KEY = "settings_revision";
+    static final String USER_HIDDEN_KEY = "user_hidden_apps";
+    static final String USER_LABELS_KEY = "user_app_labels";
 
     /** True when Launcher settings changed something since Home was built at revision {@code seen}. */
     static boolean settingsChanged(long seen, long current) {
         return seen != current;
+    }
+
+    static boolean userHidden(Context ctx, String pkg) {
+        return ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE)
+                .getStringSet(USER_HIDDEN_KEY, Collections.emptySet()).contains(pkg);
+    }
+
+    static void setUserHidden(Context ctx, String pkg, boolean hidden) {
+        SharedPreferences prefs = ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE);
+        Set<String> next = new HashSet<>(prefs.getStringSet(USER_HIDDEN_KEY, Collections.emptySet()));
+        if (hidden) next.add(pkg);
+        else next.remove(pkg);
+        bump(prefs, prefs.edit().putStringSet(USER_HIDDEN_KEY, next));
+    }
+
+    /** Empty name clears the on-TV rename and the tile uses the app's own label again. */
+    static void setUserLabel(Context ctx, String pkg, String name) {
+        SharedPreferences prefs = ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE);
+        Set<String> next = new HashSet<>(prefs.getStringSet(USER_LABELS_KEY, Collections.emptySet()));
+        String prefix = pkg + "=";
+        for (String entry : new HashSet<>(next)) {
+            if (entry.startsWith(prefix)) next.remove(entry);
+        }
+        if (name != null && !name.trim().isEmpty()) next.add(prefix + name.trim());
+        bump(prefs, prefs.edit().putStringSet(USER_LABELS_KEY, next));
+    }
+
+    private static void bump(SharedPreferences prefs, SharedPreferences.Editor editor) {
+        editor.putLong(SETTINGS_REVISION_KEY, prefs.getLong(SETTINGS_REVISION_KEY, 0) + 1).apply();
     }
     private static final String THEME_REVISION_NAME = "theme_revision";
     private static final String THEME_SIGNATURE_KEY = "theme_signature";
@@ -668,6 +699,13 @@ final class Config {
             dockBandAll = bool(json, "dock_band_all", dockBandAll);
             glowStyle = string(json, "glow_style", glowStyle);
             glassStyle = string(json, "glass_style", glassStyle);
+        }
+        SharedPreferences user = ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE);
+        for (String pkg : new HashSet<>(user.getStringSet(USER_HIDDEN_KEY, Collections.emptySet()))) {
+            if (pkg != null && !pkg.isEmpty() && !hidden.contains(pkg)) hidden.add(pkg);
+        }
+        for (String entry : new HashSet<>(user.getStringSet(USER_LABELS_KEY, Collections.emptySet()))) {
+            if (entry != null && entry.indexOf('=') > 0) appLabels.add(entry);
         }
         // A top-bar app is moved there, not copied: it leaves the grid.
         for (String pkg : topBarApps) if (!hidden.contains(pkg)) hidden.add(pkg);

@@ -10,6 +10,7 @@ import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
@@ -168,6 +169,7 @@ public final class LauncherSettingsActivity extends Activity {
             changed();
             refresh();
         });
+        findViewById(R.id.appsManageChoice).setOnClickListener(v -> showAppManager());
         findViewById(R.id.defaultHomeChoice).setOnClickListener(v ->
                 open(new Intent(this, HomeSettingsActivity.class)));
         findViewById(R.id.tvSettingsChoice).setOnClickListener(v ->
@@ -273,6 +275,62 @@ public final class LauncherSettingsActivity extends Activity {
             if (images.get(i).getName().equals(name)) return i;
         }
         return -1;
+    }
+
+    /** Every Home app: hide it, show it again, or give the tile another name. */
+    private void showAppManager() {
+        PackageManager pm = getPackageManager();
+        List<String[]> apps = new ArrayList<>();
+        Intent tv = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
+        for (ResolveInfo r : pm.queryIntentActivities(tv, 0)) {
+            String pkg = r.activityInfo.packageName;
+            if (pkg.equals(getPackageName())) continue;
+            boolean seen = false;
+            for (String[] a : apps) seen |= a[1].equals(pkg);
+            if (!seen) apps.add(new String[]{r.loadLabel(pm).toString(), pkg});
+        }
+        Collections.sort(apps, (a, b) -> a[0].compareToIgnoreCase(b[0]));
+        String[] labels = new String[apps.size()];
+        for (int i = 0; i < apps.size(); i++) {
+            labels[i] = Config.userHidden(this, apps.get(i)[1])
+                    ? apps.get(i)[0] + " — " + getString(R.string.tile_unhide) : apps.get(i)[0];
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.apps_manage)
+                .setItems(labels, (dialog, which) -> showAppActions(apps.get(which)[1], apps.get(which)[0]))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showAppActions(String pkg, String label) {
+        boolean hidden = Config.userHidden(this, pkg);
+        String[] actions = {
+                getString(hidden ? R.string.tile_unhide : R.string.tile_hide),
+                getString(R.string.tile_rename)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(label)
+                .setItems(actions, (dialog, which) -> {
+                    if (which == 0) Config.setUserHidden(this, pkg, !hidden);
+                    else promptRename(pkg, label);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void promptRename(String pkg, String current) {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setText(current);
+        input.setSelection(input.getText().length());
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.rename_title)
+                .setView(input)
+                .setPositiveButton(android.R.string.ok, (d, w) ->
+                        Config.setUserLabel(this, pkg, input.getText().toString()))
+                .setNeutralButton(R.string.rename_reset, (d, w) -> Config.setUserLabel(this, pkg, ""))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     /**
