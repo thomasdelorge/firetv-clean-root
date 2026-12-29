@@ -27,8 +27,12 @@ recherche SmartTube. Tant que ce n'est pas configuré, le bouton reste à Alexa.
 ```bash
 adb shell pm grant com.gathin.tvhome android.permission.RECORD_AUDIO
 adb shell am broadcast -a com.gathin.tvhome.VOICE -n com.gathin.tvhome/.VoiceConfig \
-  --es url https://<serveur voxcast> --es token "$VOXCAST_API_TOKEN"
+  --es url https://<serveur voxcast>
 ```
+
+Puis, sur la TV : réglages du launcher → « Recherche vocale ». Elle affiche une adresse et un code ; valide le code sur
+cette page (connecté à `voxcast`). La TV reçoit son propre jeton, retirable dans « Mon compte » ; une fois retiré, le
+bouton revient à Alexa jusqu'à une nouvelle liaison.
 
 Couper (les guillemets doubles puis simples sont voulus, `adb shell` mange une valeur vide) :
 `adb shell am broadcast -a com.gathin.tvhome.VOICE -n com.gathin.tvhome/.VoiceConfig --es token "''"`.

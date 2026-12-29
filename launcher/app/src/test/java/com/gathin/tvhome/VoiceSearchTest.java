@@ -23,7 +23,7 @@ public class VoiceSearchTest {
 
     @Test
     public void aTrailingSlashDoesNotDoubleThePath() {
-        assertEquals("https://voice.example/api/v1/transcribe", VoiceSearch.endpoint("https://voice.example/"));
+        assertEquals("https://voice.example/api/v1/transcribe", VoiceSearch.endpoint("https://voice.example/", "/api/v1/transcribe"));
     }
 
     @Test

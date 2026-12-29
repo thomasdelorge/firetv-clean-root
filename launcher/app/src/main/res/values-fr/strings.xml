@@ -129,4 +129,14 @@
     <string name="voice_nothing">Rien compris</string>
     <string name="voice_failed">La recherche vocale a échoué</string>
     <string name="voice_busy">La recherche précédente est encore en cours…</string>
+    <string name="voice_pair_state">Recherche vocale : %1$s</string>
+    <string name="voice_pair_on">reliée</string>
+    <string name="voice_pair_off">relier la TV</string>
+    <string name="voice_pair_title">Relier la TV à la recherche vocale</string>
+    <string name="voice_pair_wait">Demande d\'un code…</string>
+    <string name="voice_pair_code">Sur ton téléphone ou ton ordinateur, ouvre\n%1$s\net tape ce code :\n\n%2$s</string>
+    <string name="voice_pair_done">TV reliée</string>
+    <string name="voice_pair_expired">Le code a expiré. Ferme et recommence.</string>
+    <string name="voice_pair_failed">Le serveur vocal est injoignable</string>
+    <string name="voice_unlinked">Cette TV n\'est plus reliée : refais la liaison dans les réglages du launcher</string>
 </resources>

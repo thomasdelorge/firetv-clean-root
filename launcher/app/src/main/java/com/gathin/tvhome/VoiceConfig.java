@@ -6,7 +6,7 @@ import android.content.Intent;
 
 /**
  * Where {@link VoiceSearch} sends the recording; an empty token turns voice search off. Kept on the TV only, never
- * in the APK.
+ * in the APK. The token normally comes from {@link VoicePairing}; the address can only be set here.
  * {@code adb shell am broadcast -a com.gathin.tvhome.VOICE -n com.gathin.tvhome/.VoiceConfig --es url https://… --es token …}
  */
 public class VoiceConfig extends BroadcastReceiver {
@@ -19,7 +19,10 @@ public class VoiceConfig extends BroadcastReceiver {
             setResultData("rejected: url must be https://");
             return;
         }
-        if (url != null) VoiceSearch.prefs(context).edit().putString("url", url).apply();
+        // A token belongs to the server that gave it: a new address drops the old one.
+        if (url != null && !url.equals(VoiceSearch.prefs(context).getString("url", ""))) {
+            VoiceSearch.prefs(context).edit().putString("url", url).remove("token").apply();
+        }
         if (token != null) VoiceSearch.prefs(context).edit().putString("token", token).apply();
         setResultData("url=" + VoiceSearch.prefs(context).getString("url", "")
                 + " token=" + (VoiceSearch.prefs(context).getString("token", "").isEmpty() ? "unset" : "set"));

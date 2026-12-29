@@ -180,4 +180,14 @@
     <string name="voice_nothing">Nothing understood</string>
     <string name="voice_failed">Voice search failed</string>
     <string name="voice_busy">Still working on the last search…</string>
+    <string name="voice_pair_state">Voice search: %1$s</string>
+    <string name="voice_pair_on">linked</string>
+    <string name="voice_pair_off">link this TV</string>
+    <string name="voice_pair_title">Link this TV to voice search</string>
+    <string name="voice_pair_wait">Asking for a code…</string>
+    <string name="voice_pair_code">On your phone or computer, open\n%1$s\nand type this code:\n\n%2$s</string>
+    <string name="voice_pair_done">TV linked</string>
+    <string name="voice_pair_expired">The code has expired. Close and try again.</string>
+    <string name="voice_pair_failed">The voice server cannot be reached</string>
+    <string name="voice_unlinked">This TV is no longer linked: link it again in the launcher settings</string>
 </resources>

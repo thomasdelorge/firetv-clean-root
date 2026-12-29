@@ -19,6 +19,7 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Toast;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
@@ -32,7 +33,7 @@ import java.nio.charset.StandardCharsets;
 /**
  * Replaces the remote's voice button: hold it, speak, and the text recognised by the voxcast server lands in the
  * search field in front, or in a SmartTube search when there is none. Off until {@link VoiceConfig} has stored a
- * server and a token and RECORD_AUDIO is granted; until then the button stays with the stock assistant.
+ * server, the TV has a token ({@link VoicePairing}) and RECORD_AUDIO is granted; until then the button stays with the stock assistant.
  */
 final class VoiceSearch {
     private static final String TAG = "VoiceSearch";
@@ -114,6 +115,7 @@ final class VoiceSearch {
                 toast(R.string.voice_no_sound);
             } else {
                 String text = transcribe(url, token, audio);
+                if (!prefs(service).contains("token")) return; // just removed: its own message is up
                 if (text.isEmpty()) toast(R.string.voice_nothing);
                 else main.post(() -> type(text));
             }
@@ -152,12 +154,10 @@ final class VoiceSearch {
         return true;
     }
 
-    private static String transcribe(String url, String token, byte[] audio) throws Exception {
-        HttpURLConnection http = (HttpURLConnection) new URL(endpoint(url)).openConnection();
+    private String transcribe(String url, String token, byte[] audio) throws Exception {
+        HttpURLConnection http = post(url, "/api/v1/transcribe");
         try {
-            http.setConnectTimeout(5000);
             http.setReadTimeout(20000);
-            http.setInstanceFollowRedirects(false);
             http.setDoOutput(true);
             http.setRequestProperty("Authorization", "Bearer " + token);
             http.setRequestProperty("Content-Type", "audio/L16");
@@ -165,20 +165,41 @@ final class VoiceSearch {
             try (OutputStream out = http.getOutputStream()) {
                 out.write(audio);
             }
-            if (http.getResponseCode() != 200) throw new IOException("HTTP " + http.getResponseCode());
-            ByteArrayOutputStream body = new ByteArrayOutputStream();
-            try (InputStream in = http.getInputStream()) {
-                byte[] chunk = new byte[4096];
-                for (int n; (n = in.read(chunk)) > 0; ) body.write(chunk, 0, n);
+            int status = http.getResponseCode();
+            // Removed on the server: forget it, so the button goes back to the assistant until linked again.
+            if (status == 401) {
+                prefs(service).edit().remove("token").apply();
+                toast(R.string.voice_unlinked);
+                return "";
             }
-            return clean(new JSONObject(new String(body.toByteArray(), StandardCharsets.UTF_8)).getString("text"));
+            if (status != 200) throw new IOException("HTTP " + status);
+            return clean(json(http).getString("text"));
         } finally {
             http.disconnect();
         }
     }
 
-    static String endpoint(String url) {
-        return url.replaceAll("/+$", "") + "/api/v1/transcribe";
+    static String endpoint(String url, String path) {
+        return url.replaceAll("/+$", "") + path;
+    }
+
+    /** A POST to the voxcast server. Redirects are refused: they could carry a secret elsewhere. */
+    static HttpURLConnection post(String url, String path) throws IOException {
+        HttpURLConnection http = (HttpURLConnection) new URL(endpoint(url, path)).openConnection();
+        http.setRequestMethod("POST");
+        http.setConnectTimeout(5000);
+        http.setReadTimeout(10000);
+        http.setInstanceFollowRedirects(false);
+        return http;
+    }
+
+    static JSONObject json(HttpURLConnection http) throws IOException, JSONException {
+        ByteArrayOutputStream body = new ByteArrayOutputStream();
+        try (InputStream in = http.getInputStream()) {
+            byte[] chunk = new byte[4096];
+            for (int n; (n = in.read(chunk)) > 0; ) body.write(chunk, 0, n);
+        }
+        return new JSONObject(new String(body.toByteArray(), StandardCharsets.UTF_8));
     }
 
     /** The model punctuates like a sentence; a search field wants none of the trailing marks. */

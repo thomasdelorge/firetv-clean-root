@@ -40,6 +40,8 @@ public final class LauncherSettingsActivity extends Activity {
     private TextView advancedChoice;
     private TextView followThemeChoice;
     private TextView openOnStartChoice;
+    private TextView voiceChoice;
+    private VoicePairing voicePairing;
     private int columns;
     private int rowsBelowDock;
     private int dockOpacity;
@@ -153,6 +155,12 @@ public final class LauncherSettingsActivity extends Activity {
             openOnStartChoice.setVisibility(View.VISIBLE);
             openOnStartChoice.setOnClickListener(v -> showOpenOnStartPicker());
         }
+        voiceChoice = findViewById(R.id.voiceChoice);
+        String voiceServer = VoiceSearch.prefs(this).getString("url", "");
+        if (VoiceSearch.validServer(voiceServer)) {
+            voiceChoice.setVisibility(View.VISIBLE);
+            voiceChoice.setOnClickListener(v -> voicePairing = new VoicePairing(this, voiceServer, this::refresh));
+        }
         followThemeChoice = findViewById(R.id.followThemeChoice);
         followThemeChoice.setOnClickListener(v -> {
             if (!hasOnTvChoices()) return;
@@ -177,6 +185,12 @@ public final class LauncherSettingsActivity extends Activity {
         refresh();
         if (config.launcherSettingsButton) reorderChoice.requestFocus();
         else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (voicePairing != null) voicePairing.close();
+        super.onDestroy();
     }
 
     private void reverseRow(TextView[] views) {
@@ -376,6 +390,9 @@ public final class LauncherSettingsActivity extends Activity {
                         : getString(R.string.wallpaper_theme_default)));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
         followThemeChoice.setSelected(!hasOnTvChoices());
+        voiceChoice.setText(getString(R.string.voice_pair_state, getString(
+                VoiceSearch.prefs(this).getString("token", "").isEmpty()
+                        ? R.string.voice_pair_off : R.string.voice_pair_on)));
     }
 
     private boolean hasOnTvChoices() {
