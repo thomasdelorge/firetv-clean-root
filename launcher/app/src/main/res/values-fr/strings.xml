@@ -33,7 +33,7 @@
     <string name="vpn_off">VPN désactivé</string>
     <string name="home_settings">Accueil par défaut</string>
     <string name="home_settings_help">Choisissez un écran d\'accueil dans les paramètres système, puis appuyez sur Accueil.</string>
-    <string name="input_key_service_description">Le bouton Source de la télécommande ouvre le choix des sources.</string>
+    <string name="input_key_service_description">Le bouton Source de la télécommande ouvre le choix des sources. Une fois la recherche vocale configurée, le bouton micro maintenu dicte une recherche, écrite dans le champ de recherche lu à l\'écran.</string>
     <string name="home_key_name">Bouton Accueil</string>
     <string name="home_key_description">Le bouton Accueil de la télécommande ouvre ce launcher.</string>
     <string name="card_prompt_title">Nouvelle carte de %1$s</string>
@@ -123,4 +123,10 @@
     <string name="update_install">Installer</string>
     <string name="update_later">Plus tard</string>
     <string name="update_failed">La mise à jour a échoué</string>
+    <string name="voice_listening">J\'écoute…</string>
+    <string name="voice_hold">Maintenez le bouton micro pendant que vous parlez</string>
+    <string name="voice_no_sound">Le micro ne renvoie que du silence</string>
+    <string name="voice_nothing">Rien compris</string>
+    <string name="voice_failed">La recherche vocale a échoué</string>
+    <string name="voice_busy">La recherche précédente est encore en cours…</string>
 </resources>

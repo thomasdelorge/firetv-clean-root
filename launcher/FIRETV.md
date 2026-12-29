@@ -18,6 +18,21 @@ adb shell '/data/local/tmp/su -c "pm grant com.gathin.tvhome android.permission.
 adb shell '/data/local/tmp/su -c "cmd package set-home-activity --user 0 com.gathin.tvhome/.MainActivity"'
 ```
 
+## Recherche vocale (voxcast)
+
+Maintenir le bouton micro, parler, relâcher : le texte va dans le champ de recherche au premier plan, sinon dans une
+recherche SmartTube. Tant que ce n'est pas configuré, le bouton reste à Alexa. Il faut `InputKeyService` actif
+(`INPUT_KEY_SERVICE=1 build-and-install.sh`), puis, à refaire après une désinstallation :
+
+```bash
+adb shell pm grant com.gathin.tvhome android.permission.RECORD_AUDIO
+adb shell am broadcast -a com.gathin.tvhome.VOICE -n com.gathin.tvhome/.VoiceConfig \
+  --es url https://<serveur voxcast> --es token "$VOXCAST_API_TOKEN"
+```
+
+Couper (les guillemets doubles puis simples sont voulus, `adb shell` mange une valeur vide) :
+`adb shell am broadcast -a com.gathin.tvhome.VOICE -n com.gathin.tvhome/.VoiceConfig --es token "''"`.
+
 ## Paramètres après un reboot
 
 GhostLock est en mémoire : au cold boot, `su` disparaît jusqu’à relance de `preload` / `ghostlock_root` (voir `docs/TROUBLESHOOTING.md` §2). Le launcher ne peut pas regagner les permissions Amazon sans ça.
