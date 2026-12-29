@@ -14,8 +14,8 @@ android {
         minSdk 26
         targetSdk 34
         // The release tag is v<versionName> (.github/workflows/release.yml checks it); raise both for each release.
-        versionCode 15
-        versionName '1.2.0'
+        versionCode 16
+        versionName '1.3.0'
     }
 
     buildTypes {
