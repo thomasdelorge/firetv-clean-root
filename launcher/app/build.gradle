@@ -13,8 +13,9 @@ android {
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
         targetSdk 34
-        versionCode 13
-        versionName '3.4'
+        // The release tag is v<versionName> (.github/workflows/release.yml checks it); raise both for each release.
+        versionCode 14
+        versionName '1.1.0'
     }
 
     buildTypes {
@@ -23,7 +24,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // Sideloaded over ADB, never published: sign with the debug key so it installs over a debug build.
+            // Local builds use the debug key; the release workflow re-signs with the repository's key.
             signingConfig signingConfigs.debug
         }
     }

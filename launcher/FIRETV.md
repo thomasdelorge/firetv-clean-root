@@ -43,3 +43,9 @@ Télécommande Kumquat (`0171:0427`), layout `Vendor_0171_Product_0427.kl` :
 Le mapping est `/data/system/GenericAppAdapterPartnerAppConfigSharedPrefs`, pas le lanceur. Seules les entrées `apps` et `amazonmusic` changent : `package` plus un `intent_uri` `amzns://apps/android?p=<package>#Intent;S.intentToFwd=...component=...;end`, comme la touche YouTube. Netflix (`APP_1`) et Prime Video (`APP_2`) restent tels quels.
 
 L'écriture demande root une fois. Le fichier reste après reboot. Ne pas laisser de copie `.bak` à côté : un `system_server` tué restaure ce voisin et annule le changement. Relancer `system_server` pour qu'il relise le fichier. Une synchro Amazon du pref peut remettre les anciennes cibles.
+
+## Versions et mise à jour
+
+Le lanceur cherche une version plus récente dans les releases GitHub, une fois par jour, et propose de l'installer. Android n'accepte que la même clé de signature.
+
+Publier : augmenter `versionCode` et `versionName` (`app/build.gradle`), pousser, puis le tag signé `vX.Y.Z`. La CI signe avec les secrets `SIGNING_KEYSTORE_B64` et `SIGNING_KEYSTORE_PASSWORD` et publie `launcher.apk`.
