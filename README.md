@@ -2,7 +2,7 @@
 
 Native launcher replacement, system debloat, and Appstore DRM bypass for Amazon Fire TV devices using in-memory root.
 
-[The prompt](PROMPT.md) · [Architecture](docs/ARCHITECTURE.md) · [Debloat list](profiles/sheldon_lite_fireos7.txt) · [Hotstar Kiwi patch](docs/HOTSTAR_KIWI_PATCH.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+[The prompt](PROMPT.md) · [Architecture](docs/ARCHITECTURE.md) · [Debloat list](profiles/sheldon_lite_fireos7.txt) · [Hotstar Kiwi patch](docs/HOTSTAR_KIWI_PATCH.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Root on Fire OS 8 (perfspill)](docs/ROOT_PERFSPILL.md)
 
 Unlike Google TV or standard Android TV, Fire OS marks its stock launcher (`com.amazon.tv.launcher`) and telemetry services as protected system packages. Standard `pm disable-user` calls fail with `SecurityException`, and button-remapping apps rely on accessibility key listeners that introduce a 500–1500 ms delay and get killed by Amazon OTA updates.
 
@@ -37,7 +37,7 @@ The included CleanYourTV build (`launcher/cleanyourtv-release.apk`) contains mod
 | **Fire TV Stick Lite / 3rd Gen** (`sheldon` / `sheldonp`) | Fire OS 7.7.1.6 (Android 9) | Vulnerable (CVE-2024-43499) | `cmd package set-home-activity` | **Fully Functional** |
 | **Fire TV Stick 4K 1st Gen** (`mantis`) | Fire OS 6.2.x / 7.x | Vulnerable | `cmd package set-home-activity` | **Fully Functional** |
 | **Fire TV Stick 4K Max 1st Gen** (`kara`) | Fire OS 7.2.x - 7.6.x | Vulnerable | `cmd package set-home-activity` | **Fully Functional** |
-| **Fire TV Stick 4K / Max 2nd Gen** (2023+) | Fire OS 8 (Android 11) | **Patched** (Linux Kernel 5.4/5.10) | Protected package enforcement | **Patched (Requires New Exploit)** |
+| **Fire TV Stick 4K / Max 2nd Gen** (2023+) | Fire OS 8 (Android 11/12) | **Patched** (Linux Kernel 5.4/5.10) — use [perfspill (CVE-2023-6931)](docs/ROOT_PERFSPILL.md) on `karat` | Protected package enforcement | **Functional with perfspill** (verified on `karat`, Fire OS `RS8185.3898N`) |
 | **Future Amazon Hardware** | Vega OS (Linux / React Native) | Not Applicable (No Android runtime) | No Android APK or ADB shell | **Incompatible by Architecture** |
 
 ### Detailed Patching Breakdown:
@@ -134,6 +134,7 @@ firetv-clean-root/
 │   ├── ARCHITECTURE.md          # Exploit details, SELinux patching, and Home intent routing
 │   ├── DEBLOAT_LISTS.md         # Full package breakdown: safe vs load-bearing
 │   ├── HOTSTAR_KIWI_PATCH.md    # Smali reverse engineering, Kiwi DRM, and account warnings
+│   ├── ROOT_PERFSPILL.md        # Fire OS 8 (karat) root with perfspill / CVE-2023-6931
 │   └── TROUBLESHOOTING.md       # Recovery steps, ADB fixes, and rollback
 ├── CONTRIBUTING.md
 ├── LICENSE

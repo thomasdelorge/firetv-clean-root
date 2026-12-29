@@ -20,6 +20,19 @@ adb shell "/data/local/tmp/gl/su -c 'id'"
 ```
 Once restarted, root capabilities and permissive SELinux are restored immediately.
 
+### Fire OS 8 (`karat`, kernel 5.10): GhostLock does not apply — use perfspill
+
+On Fire OS 8 (`karat`, build `RS8185.3898N`, kernel `5.10.43`) the GhostLock
+offsets do not match and the install loop fails (`exp32 install failed`). Use
+perfspill (CVE-2023-6931) instead; it stays in the foreground, so launch it with
+`nohup`:
+```bash
+adb shell "nohup /data/local/tmp/perfspill > /data/local/tmp/perfspill.log 2>&1 &"
+sleep 30
+adb shell "/data/local/tmp/su -c id"
+```
+Full procedure, expected log and pitfalls: [ROOT_PERFSPILL.md](ROOT_PERFSPILL.md).
+
 ## 3. Wi-Fi Disconnection / "No Internet"
 If you applied AdGuard Private DNS and the network reports "No Internet" or an app fails to connect:
 1. Revert to opportunistic DNS:
